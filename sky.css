@@ -1,11 +1,20 @@
 :root:not(.night) #top {
   background:linear-gradient(180deg,#fffaf040,#fffaf02b 55%,transparent),url('/clouds.webp') center bottom/100% 100% no-repeat;
 }
-:root:not(.night) :is(#work,#about) {
-  background-image:linear-gradient(var(--paper),#faf7ee86 45%,#faf7eeb3 90%,var(--paper)),url('/clouds.webp');
-  background-size:100% 100%,100% auto;
-  background-position:center bottom;
-  background-repeat:no-repeat;
+:root:not(.night) #sections {
+  background:linear-gradient(#fffaf052,#fffaf052),url('/clouds.webp') center bottom/100% 100% no-repeat;
+  background-attachment:fixed;
+}
+:root:not(.night) :is(#play,#contact) {background:transparent;color:var(--ink)}
+:root:not(.night) #play p a {color:#006c61}
+:root:not(.night) .cabinets button {border:var(--edge)}
+:root:not(.night) #work {background:linear-gradient(var(--paper),transparent 160px)}
+@media(max-width:650px){
+  :root:not(.night) #sections {background:none}
+  :root:not(.night) #sections::before {
+    content:"";position:fixed;inset:0;z-index:-1;
+    background:linear-gradient(#fffaf052,#fffaf052),url('/clouds.webp') center bottom/165% 100% no-repeat;
+  }
 }
 .cloud-edge {
   position:absolute;z-index:2;left:-1%;bottom:-1px;width:102%;height:21%;
