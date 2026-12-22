@@ -86,64 +86,96 @@ try {found=locations.filter(id=>localStorage.getItem('aaki-'+id)==='yes')} catch
 let hidden=false
 try { hidden=localStorage.getItem('hide-aaki')==='yes' } catch {}
 const still=matchMedia('(prefers-reduced-motion: reduce)')
-let idle, talk, frozen=false, lastFollow=0
-function move(x,y){
-  if(frozen || familiar.hidden) return
-  const width=familiar.offsetWidth, height=familiar.offsetHeight
-  const left=Math.max(12,Math.min(innerWidth-width-16,x))
-  const top=Math.max(52,Math.min(innerHeight-height-60,y))
-  familiar.style.transform='translate3d('+left+'px,'+top+'px,0)'
-  familiar.classList.toggle('on-right',left>innerWidth/2)
+let walk, idle, talk, drag, dragged=false, level=1
+try {
+  const saved=Number(localStorage.getItem('aaki-level')??1)
+  if(saved>=0 && saved<=1) level=saved
+} catch {}
+pet.title='Drag to move Aaki, or use the arrow keys. End returns to the bottom.'
+pet.setAttribute('aria-description',pet.title)
+const clamp=(n,max)=>Math.max(0,Math.min(max,n))
+const range=()=>Math.max(0,innerHeight-familiar.offsetHeight-48)
+const runway=()=>Math.max(0,innerWidth-familiar.offsetWidth-86)
+function place(x,y){
+  familiar.style.left=12+clamp(x-12,runway())+'px'
+  familiar.style.top=36+clamp(y-36,range())+'px'
+}
+function rest(){
+  clearTimeout(idle)
+  if(!walk) return
+  const x=familiar.getClientRects().length?familiar.getBoundingClientRect().left:14
+  walk.cancel()
+  walk=null
+  familiar.style.left=x+'px'
 }
 function wander(){
+  rest()
+  if(familiar.hidden || still.matches || document.hidden || drag || document.querySelector('dialog[open]')) return
+  const distance=runway()
+  if(!distance) return
+  const x=familiar.offsetLeft-12
+  const duration=distance/32*1000
+  familiar.style.left='12px'
+  walk=familiar.animate([{transform:'translateX(0)'},{transform:'translateX('+distance+'px)'}],
+    {duration,iterations:Infinity,direction:'alternate'})
+  walk.currentTime=x/32*1000
+}
+function resume(){
   clearTimeout(idle)
-  if(familiar.hidden || still.matches || document.hidden) return
-  familiar.classList.add('wandering')
-  move(Math.random()<.5?14:innerWidth-100, innerHeight*(.25+Math.random()*.6))
-  idle=setTimeout(wander,6000)
+  if(!drag && !familiar.querySelector(':focus-visible') && !hovering) idle=setTimeout(wander,1800)
 }
-function follow(e){
-  if(familiar.hidden || frozen || still.matches || e.pointerType!=='mouse' ||
-     document.querySelector('dialog[open]') || performance.now()-lastFollow<70) return
-  lastFollow=performance.now()
-  const rect=familiar.getBoundingClientRect()
-  if(e.clientX>rect.left-35 && e.clientX<rect.right+35 &&
-    e.clientY>rect.top-35 && e.clientY<rect.bottom+35) return
-  familiar.classList.remove('wandering')
-  move(e.clientX+(e.clientX>innerWidth-158?-124:40),e.clientY+22)
-  clearTimeout(idle)
-  idle=setTimeout(wander,3500)
+let hovering=false
+familiar.onpointerenter=e=>{
+  if(e.pointerType==='mouse'){hovering=true;rest()}
 }
-document.addEventListener('pointermove',follow,{passive:true})
-function freeze(){
-  if(frozen) return
-  const current=getComputedStyle(familiar).transform
-  familiar.style.transform=current
-  frozen=true
-  familiar.classList.add('frozen')
+familiar.onpointerleave=()=>{hovering=false;resume()}
+familiar.onfocusin=e=>{if(e.target.matches(':focus-visible')) rest()}
+familiar.onfocusout=()=>requestAnimationFrame(resume)
+function saveLevel(){
+  level=range()?clamp((familiar.offsetTop-36)/range(),1):1
+  try{localStorage.setItem('aaki-level',level)}catch{}
 }
-function unfreeze(){
-  if(familiar.matches(':hover,:focus-visible') || familiar.querySelector(':focus-visible')) return
-  frozen=false
-  familiar.classList.remove('frozen')
+pet.onpointerdown=e=>{
+  if(e.button!==0 || drag) return
+  rest()
+  dragged=false
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:familiar.offsetLeft,top:familiar.offsetTop}
+  pet.setPointerCapture(e.pointerId)
 }
-familiar.onpointerenter=e=>{if(e.pointerType==='mouse') freeze()}
-familiar.onpointerleave=unfreeze
-familiar.onfocusin=e=>{if(e.target.matches(":focus-visible")) freeze()}
-familiar.onfocusout=()=>requestAnimationFrame(unfreeze)
-document.addEventListener('visibilitychange',wander)
+pet.onpointermove=e=>{
+  if(drag?.id!==e.pointerId) return
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  if(!dragged && Math.hypot(dx,dy)<5) return
+  dragged=true
+  place(drag.left+dx,drag.top+dy)
+}
+pet.onlostpointercapture=pet.onpointerup=pet.onpointercancel=e=>{
+  if(drag?.id!==e.pointerId) return
+  drag=null
+  if(dragged) saveLevel()
+  resume()
+}
+pet.onkeydown=e=>{
+  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','End'].includes(e.key)) return
+  e.preventDefault()
+  rest()
+  const dx=e.key==='ArrowLeft'?-30:e.key==='ArrowRight'?30:0
+  const dy=e.key==='ArrowUp'?-30:e.key==='ArrowDown'?30:0
+  place(familiar.offsetLeft+dx,e.key==='End'?innerHeight:familiar.offsetTop+dy)
+  saveLevel()
+}
+document.addEventListener('visibilitychange',()=>document.hidden?rest():resume())
+document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('close',resume))
 function render(){
   const next=locations.findIndex(id=>!found.includes(id))
   togglePet.hidden=next>=0
   togglePet.textContent=hidden?'Show Aaki':'Hide Aaki'
+  rest()
   familiar.hidden=next>=0 || hidden
   clue.textContent=next<0?'Aaki · Wizard cat':'✦ '+found.length+'/3 · '+hints[next]
-  clearTimeout(idle)
-  frozen=false
-  familiar.classList.remove('frozen','wandering')
   if(!familiar.hidden){
-    move(14,innerHeight*.39)
-    if(!still.matches) idle=setTimeout(wander,4000)
+    place(familiar.offsetLeft||14,36+range()*level)
+    resume()
   }
 }
 window.addEventListener('resize',render)
@@ -159,7 +191,7 @@ function find(id){
   found.push(id)
   try{localStorage.setItem('aaki-'+id,'yes')}catch{}
   render()
-  announce(familiar.hidden ? clue.textContent : '✦ Aaki unlocked! Tap your wizard cat.')
+  announce(familiar.hidden ? clue.textContent : '✦ Aaki unlocked! Tap to pet or drag to move.')
 }
 const secret=document.createElement('button')
 secret.className='secret'
@@ -175,7 +207,8 @@ secret.onclick=()=>{
 document.querySelectorAll('.try').forEach(b=>b.addEventListener('click',()=>find('work')))
 document.querySelector('#wave').addEventListener('click',()=>find('contact'))
 let pets=0
-pet.onclick=()=>{
+pet.onclick=e=>{
+  if(dragged && e.detail) return
   bounce(pet.firstChild)
   const action=pets++%3
   if(action===0) purr()

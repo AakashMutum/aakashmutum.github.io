@@ -36,12 +36,10 @@
 .keys button.sharp.held {background:#f79fce!important}
 .nest .pill[hidden],.familiar[hidden],body:has(dialog[open]) .familiar {display:none}
 .familiar {
-  position:fixed;top:0;left:0;z-index:6;width:78px;transition:transform .55s ease-out;
+  position:fixed;top:0;left:0;z-index:6;width:68px;
   filter:drop-shadow(0 3px 2px #18143b36);pointer-events:none
 }
-.familiar.wandering {transition:transform 4s ease-in-out}
-.familiar.frozen {transition:none}
-.familiar .pet {width:100%;pointer-events:auto;display:block}
+.familiar .pet {touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab;width:100%;pointer-events:auto;display:block}
 .familiar strong,.pet-bubble:not(:empty) {
   border:2px solid var(--ink);border-radius:20px;background:#fff6de;color:var(--ink);
   line-height:1.5;font-weight:700;font-size:13px;padding:1px 9px
@@ -52,16 +50,19 @@
 }
 .hide-pet:hover {background:var(--mint,#85e7d5)}
 .pet-bubble:not(:empty) {position:absolute;top:-26px;left:0;white-space:nowrap}
-.on-right .pet-bubble {left:auto;right:0}
+.familiar .pet:active {cursor:grabbing}
 @media(max-width:650px){
   .familiar {width:56px}
   .hide-pet {right:-12px;top:0}
   .familiar strong {font-size:11px}
 }
 @media(prefers-reduced-motion:no-preference){
-  .familiar:not(.frozen) .pet svg {animation:float-pet 3.2s ease-in-out infinite}
+  .familiar .pet svg {animation:float-pet 3.2s ease-in-out infinite}
   @keyframes float-pet {50%{translate:0 -6px;rotate:-3deg}}
 }
-@media(prefers-reduced-motion:reduce){
-  .familiar,.familiar.wandering {transition:none}
-}
+
+.pet {position:relative}
+body:has(.familiar:not([hidden])) #sections #contact {padding-bottom:128px!important}
+.familiar .pet strong {position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+.familiar .pet:not(:hover,:focus-visible) strong {visibility:hidden}
+.familiar .pet:active strong {visibility:hidden}
