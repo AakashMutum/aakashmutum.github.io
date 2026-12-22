@@ -1,0 +1,58 @@
+:root:not(.night) #top {
+  background:linear-gradient(180deg,#fffaf040,#fffaf02b 55%,transparent),url('/clouds.webp') center bottom/100% 100% no-repeat;
+}
+:root:not(.night) :is(#work,#about) {
+  background-image:linear-gradient(var(--paper),#faf7ee86 45%,#faf7eeb3 90%,var(--paper)),url('/clouds.webp');
+  background-size:100% 100%,100% auto;
+  background-position:center bottom;
+  background-repeat:no-repeat;
+}
+.cloud-edge {
+  position:absolute;z-index:2;left:-1%;bottom:-1px;width:102%;height:21%;
+  fill:var(--paper);stroke:var(--ink);stroke-width:3;pointer-events:none;
+}
+.night .cloud-edge {fill:#10172e;stroke:#859ac0}
+.friend svg {transform-origin:center bottom}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .friend svg {transition:transform .44s cubic-bezier(.2,1.55,.4,1)}
+  .friend:hover svg,.friend:focus-visible svg {transform:scale(1.035,1.14)}
+  .friend[data-voice="2"]:hover svg {transform:scale(1.08,1.28) translateY(-6%)}
+}
+@media(max-width:650px) {
+  :root:not(.night) #top {background-size:100% 100%,165% 100%}
+  .cloud-edge {stroke-width:4}
+}
+.keys button {touch-action:none;user-select:none;-webkit-touch-callout:none}
+.keys button.held {background:#ffda45!important;color:var(--ink)!important;box-shadow:inset 0 -3px #a99827}
+.keys button.sharp.held {background:#f79fce!important}
+.nest .pill[hidden],.familiar[hidden],body:has(dialog[open]) .familiar {display:none}
+.familiar {
+  position:fixed;top:0;left:0;z-index:6;width:78px;transition:transform .55s ease-out;
+  filter:drop-shadow(0 3px 2px #18143b36);pointer-events:none
+}
+.familiar.wandering {transition:transform 4s ease-in-out}
+.familiar.frozen {transition:none}
+.familiar .pet {width:100%;pointer-events:auto;display:block}
+.familiar strong,.pet-bubble:not(:empty) {
+  border:2px solid var(--ink);border-radius:20px;background:#fff6de;color:var(--ink);
+  line-height:1.5;font-weight:700;font-size:13px;padding:1px 9px
+}
+.hide-pet {
+  position:absolute;right:-10px;top:10px;width:26px;height:26px;border-radius:50%;
+  background:var(--paper);color:var(--ink);border:2px solid;font-weight:bold;pointer-events:auto
+}
+.hide-pet:hover {background:var(--mint,#85e7d5)}
+.pet-bubble:not(:empty) {position:absolute;top:-26px;left:0;white-space:nowrap}
+.on-right .pet-bubble {left:auto;right:0}
+@media(max-width:650px){
+  .familiar {width:56px}
+  .hide-pet {right:-12px;top:0}
+  .familiar strong {font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .familiar:not(.frozen) .pet svg {animation:float-pet 3.2s ease-in-out infinite}
+  @keyframes float-pet {50%{translate:0 -6px;rotate:-3deg}}
+}
+@media(prefers-reduced-motion:reduce){
+  .familiar,.familiar.wandering {transition:none}
+}

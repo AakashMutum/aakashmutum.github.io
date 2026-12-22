@@ -1,0 +1,45 @@
+.story.achievements {background:var(--paper)}
+.rack {display:grid;grid-template-columns:repeat(4,1fr);gap:4%;position:relative;margin:26px 0 34px}
+.rack::after {content:'';position:absolute;inset:100% -2% auto;height:10px;background:var(--mint);border:var(--edge);border-radius:10px;box-shadow:0 4px}
+.rack button {display:grid;justify-items:center;position:relative;min-width:0;padding-bottom:6px}
+.rack .medal {position:static;width:94%;max-width:126px;transform-origin:50% 6%}
+.rack button strong {font-size:clamp(12px,1.3vw,22px);letter-spacing:-.04em;padding:4px 6px;border:2px solid transparent;border-radius:24px;white-space:nowrap}
+.rack button[aria-pressed=true] strong {color:var(--paper);background:var(--ink)}
+.rack button[aria-pressed=true]::after {content:'✦';position:absolute;top:-12px;right:-6%;font-size:clamp(20px,2vw,34px)}
+.rack button[aria-pressed=true]::before {content:'✧';position:absolute;left:-9%;top:32%;font-size:22px}
+.rack button:is(:hover,:focus-visible) .iris {translate:-4px}
+.rack button:hover strong {border-color:var(--ink)}
+#award-story {border:var(--edge);border-radius:18px;padding:18px;background:white;box-shadow:4px 4px var(--ribbon),5px 5px var(--ink)}
+.achievements h4 {font:800 clamp(24px,2.1vw,38px)/1.06 "DM Sans Variable",sans-serif;letter-spacing:-.055em;margin:8px 0}
+#about .achievements p {font-size:clamp(16px,1.24vw,22px)}
+.trail {margin-top:38px}
+.trail h4 {margin-bottom:22px}
+.season {position:relative;margin-left:9px;padding:0 0 22px 23px;border-left:2px dashed}
+.season:last-child {padding-bottom:0;border-color:transparent}
+.season>strong {display:block;font-size:20px;line-height:1;letter-spacing:-.04em}
+.season::before {content:'';position:absolute;left:-11px;top:0;width:16px;height:16px;border:var(--edge);border-radius:50%;background:var(--mint)}
+.season:nth-child(3)::before {background:#f69aca}
+.season:nth-child(4)::before {background:#b8abfa}
+.season details {border-bottom:1px solid}
+.season summary {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding-block:10px;cursor:pointer;font-weight:650;font-size:clamp(16px,1.38vw,24px);letter-spacing:-.035em}
+.season summary::-webkit-details-marker {display:none}
+.season summary::after {content:'+';display:grid;place-items:center;flex:none;border:1.5px solid;border-radius:50%;width:28px;height:28px;font-size:22px;font-weight:500}
+.season details[open] summary::after {content:'−';background:var(--mint)}
+.season summary:hover::after {background:#ffda45}
+.season p {margin-bottom:14px}
+.season a {display:inline-block;text-decoration:underline;font-weight:bold;padding-bottom:16px}
+@media(max-width:460px){
+  .rack {gap:1%}
+  .rack button strong {padding-inline:2px}
+  .rack .medal {width:100%}
+  #award-story {padding:14px}
+  .season {padding-left:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .rack .medal {transition:transform .24s}
+  .rack button:is(:hover,:focus-visible) .medal {transform:rotate(-9deg) scale(1.06)}
+  .rack button:nth-child(even):is(:hover,:focus-visible) .medal {transform:rotate(9deg) scale(1.06)}
+  .rack button[aria-pressed=true]::after {animation:shine .5s ease-out}
+  @keyframes shine {from{rotate:-80deg;scale:.2}65%{scale:1.5}}
+  #award-story h4,.season details[open] p {animation:appear .3s}
+}
