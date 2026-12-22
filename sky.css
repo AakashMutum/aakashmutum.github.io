@@ -62,6 +62,20 @@
 }
 
 .pet {position:relative}
+#game .fan {width:clamp(32px,5vw,50px)}
+#game .fan + strong {margin-right:auto}
+.pet[data-effect]::after {
+  content:'♫';position:absolute;top:0;left:0;line-height:1;
+  font-size:20px;color:#5135b2;text-shadow:0 0 3px white,0 0 5px white;
+  pointer-events:none
+}
+.pet[data-effect=point]::after {content:'✦';color:#ffda45;text-shadow:0 1px 2px #191910}
+.pet[data-effect=miss]::after {content:'!'}
+@media(prefers-reduced-motion:no-preference){
+  .pet[data-effect]::after {animation:sing .45s ease-out both}
+  @keyframes sing {to{translate:-6px -18px;opacity:0}}
+}
+
 body:has(.familiar:not([hidden])) #sections #contact {padding-bottom:128px!important}
 .familiar .pet strong {position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
 .familiar .pet:not(:hover,:focus-visible) strong {visibility:hidden}

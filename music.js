@@ -103,6 +103,7 @@ function strike(i, pitch=i, sustain=false) {
   clearTimeout(keys[i].release)
   keys[i].release = setTimeout(()=>keys[i].classList.remove('lit'),190)
   const who = Math.round(i/3)
+  piano.dispatchEvent(new Event('note'))
   bounce(band[who].firstChild)
   if (!visible) bounce(document.querySelector('[data-voice="'+who+'"]'))
   return stopVoice

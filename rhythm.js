@@ -56,6 +56,7 @@ export function rhythm(body,status,record){
     lane.classList.add('hit')
     clearTimeout(lane.flash)
     lane.flash=setTimeout(()=>lane.classList.remove('hit'),100)
+    body.dispatchEvent(new Event(note?'point':'miss',{bubbles:true}))
     if(note){
       const perfect=Math.abs(note.at-now)<72
       note.done=true
@@ -85,6 +86,7 @@ export function rhythm(body,status,record){
         n.done=true
         n.el.remove()
         streak=0
+        body.dispatchEvent(new Event('miss',{bubbles:true}))
         judgement.textContent='Miss'
         update()
       } else {

@@ -19,6 +19,7 @@ function hover(event){
     if(document.hidden || document.querySelector('dialog[open]')) return hush()
     if(cursor%8===0) tone([-12,-7,-15,-17][cursor/8],'sine',2)
     tone(phrase[cursor],'sine',1.2)
+    if(cursor%2===0) react('music')
     cursor=(cursor+1)%phrase.length
   }
   play()
@@ -219,3 +220,31 @@ pet.onclick=e=>{
   talk=setTimeout(()=>bubble.textContent='',1500)
 }
 render()
+
+const game=document.querySelector('#game')
+const fan=document.createElement('span')
+fan.className='fan pet'
+fan.setAttribute('aria-hidden','true')
+fan.append(pet.firstChild.cloneNode(true))
+game.addEventListener('close',()=>fan.remove())
+game.addEventListener('ready',()=>{
+  rest()
+  if(!familiar.hidden) game.querySelector('.game-bar').prepend(fan)
+})
+let beat, clearBeat, side=1
+function react(kind){
+  if(familiar.hidden || drag || document.hidden) return
+  const target=game.open?fan:pet
+  side*=-1
+  target.dataset.effect=kind
+  clearTimeout(clearBeat)
+  delete (game.open?pet:fan).dataset.effect
+  clearBeat=setTimeout(()=>delete target.dataset.effect,450)
+  if(still.matches) return
+  beat?.cancel()
+  const pose=kind==='miss'?'translateY(3px) scaleY(.82)':kind==='music'?'translateY(-6px) rotate('+side*13+'deg)':'translateY(-10px) rotate(9deg)'
+  beat=target.firstChild.animate([{transform:'none'},{transform:pose,offset:.36},{transform:'none'}],{duration:300,easing:'ease-out'})
+}
+document.querySelector('.keys').addEventListener('note',()=>react('music'))
+game.addEventListener('point',()=>react('point'))
+game.addEventListener('miss',()=>react('miss'))

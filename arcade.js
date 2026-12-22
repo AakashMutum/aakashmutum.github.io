@@ -43,6 +43,7 @@ function openGame(i) {
   game.querySelector('.close').onclick = ()=>game.close()
   game.querySelector('.reset').onclick = ()=>openGame(i)
   if(!game.open) game.showModal()
+  game.dispatchEvent(new Event('ready'))
   game.scrollTop = 0
   cleanup = setup(game.querySelector('.game-body'),game.querySelector('[role=status]'),record)
 }
@@ -82,6 +83,7 @@ function matchPairs(body,status) {
     chirp(deck[i]%5)
     if(first===null){first=i;return}
     moves++
+    game.dispatchEvent(new Event(deck[first]===deck[i]?'point':'miss'))
     const pair = [cards[first],card]
     if(deck[first]===deck[i]){
       cleared++
@@ -155,6 +157,7 @@ function catchStars(body,status){
     const progress = elapsed/Math.max(500,1850-caught*(endless?58:85))
     prize.style.top = (reduced.matches?Math.floor(progress*5)/5:progress)*72+'%'
     if(progress>=1){
+      game.dispatchEvent(new Event(lane===target?'point':'miss'))
       if(lane===target){
         caught++
         if(endless && caught>high) high=record("star-endless-best",caught)
