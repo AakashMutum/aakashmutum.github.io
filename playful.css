@@ -29,7 +29,7 @@
 }
 .night {background:#10172e;color:#faf7ee;--teal:#55e6cc}
 .night .logo img {filter:invert(1)}
-.night #top::before,.night #work,.night #about,.night #play,.night #contact,.sky {
+.night #top::before,.night #sections,.sky {
   background-image:radial-gradient(circle at 30% 40%,#fff9 1px,transparent 1.5px),
     radial-gradient(circle at 65% 82%,#92eefb88 1px,transparent 2px),
     radial-gradient(circle at 85% 21%,#ffe89499 1.4px,transparent 2px);
@@ -42,8 +42,7 @@
 .night :is(.return-home,.story:not(.achievements),.project,.tape,.choices button:hover,.choices button[aria-pressed=true],.synth) {color:var(--ink)}
 .night .choices button {border-color:#7483a6}
 .night .story,.night .project {border-color:#7483a6;box-shadow:0 5px #060b19}
-.night #play {background-color:#080d21}
-.night #contact {background-color:#16344b}
+.night :is(#play,#contact) {background:transparent}
 .night .links {border-color:#86adae}
 .night :focus-visible {outline-color:#cc6aff}
 .night .story.achievements,.night .window,.night dialog {background:#1d2946;color:#faf7ee}
