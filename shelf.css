@@ -1,5 +1,5 @@
 .story.achievements {background:var(--paper)}
-.rack {display:grid;grid-template-columns:repeat(4,1fr);gap:4%;position:relative;margin:26px 0 34px}
+.rack {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 4%;position:relative;margin:26px 0 34px}
 .rack::after {content:'';position:absolute;inset:100% -2% auto;height:10px;background:var(--mint);border:var(--edge);border-radius:10px;box-shadow:0 4px}
 .rack button {display:grid;justify-items:center;position:relative;min-width:0;padding-bottom:6px}
 .rack .medal {position:static;width:94%;max-width:126px;transform-origin:50% 6%}
@@ -29,7 +29,8 @@
 .season p {margin-bottom:14px}
 .season a {display:inline-block;text-decoration:underline;font-weight:bold;padding-bottom:16px}
 @media(max-width:460px){
-  .rack {gap:1%}
+  .rack {column-gap:1%}
+  .rack:has(button:nth-child(5)) {grid-template-columns:repeat(3,minmax(0,1fr))}
   .rack button strong {padding-inline:2px}
   .rack .medal {width:100%}
   #award-story {padding:14px}

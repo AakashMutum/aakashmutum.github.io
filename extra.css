@@ -36,7 +36,8 @@ dialog::backdrop {background:#101914b8}
 #sections dialog p {font-size:clamp(15px,1.2vw,19px);margin:16px 0}
 .close {font-size:26px}
 .close:hover,#next:hover {background:var(--mint)}
-.slides {display:flex;gap:8px}
+.slides {display:flex;gap:8px;flex-wrap:wrap}
+.slides button {min-width:76px}
 .slides button {border:var(--edge);border-radius:32px;flex:1;min-height:44px;font-size:clamp(13px,1.2vw,18px);font-weight:bold}
 .slides button:is([aria-pressed=true],:hover) {background:var(--tint)}
 figure {margin:14px 0}

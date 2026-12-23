@@ -26,11 +26,16 @@ function medal(i) {
   </svg>`
 }
 
-export function mountShelf(box,title,pal,bounce) {
-  box.innerHTML = `<small>Hackathons / 04</small><h3>${title}</h3>
+function tier(rank){
+  const place=rank.match(/\b(1st|2nd|3rd)\b/i)?.[1].toLowerCase()
+  return ({'1st':0,'2nd':1,'3rd':2})[place] ?? 3
+}
+
+export function mountShelf(box,title,pal,bounce,number) {
+  box.innerHTML = `<small>Hackathons / ${number}</small><h3>${title}</h3>
     <div class="rack" role="group" aria-label="Select a placement">
       ${awards.map(([rank,name],i)=>`<button aria-label="${rank}, ${name}" aria-controls="award-story">
-        ${medal(i)}<strong>${rank}</strong></button>`).join('')}
+        ${medal(tier(rank))}<strong>${rank}</strong></button>`).join('')}
     </div>
     <div id="award-story" aria-live="polite" aria-atomic="true"></div>
     <div class="trail"><h4>Hackathon trail</h4>
@@ -50,14 +55,15 @@ export function mountShelf(box,title,pal,bounce) {
   function select(i) {
     buttons.forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
     const [rank,name,description] = awards[i]
-    story.innerHTML = `<small>${i===3?'Top 15':rank+' place'}</small><h4>${name}</h4><p>${description}</p>`
-    story.style.setProperty('--ribbon',ribbons[i])
+    story.innerHTML = `<small>${tier(rank)===3?rank:rank+' place'}</small><h4>${name}</h4><p>${description}</p>`
+    story.style.setProperty('--ribbon',ribbons[tier(rank)])
   }
-  select(0)
+  if(awards.length) select(0)
+  else {story.hidden=true;box.querySelector('.rack').remove()}
   buttons.forEach((button,i)=>button.onclick=()=>{
     select(i)
     bounce(button.querySelector('svg'))
-    chirp(4-i)
+    chirp(4-tier(awards[i][0]))
   })
   box.querySelectorAll('details').forEach((entry,i)=>{
     entry.ontoggle = ()=>{ if(entry.open) chirp(i%5) }

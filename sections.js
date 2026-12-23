@@ -1,5 +1,5 @@
 import { mountShelf } from './shelf.js'
-import { projects, stories, email, linkedin } from './content.js'
+import { palette, projects, stories, email, linkedin } from './content.js'
 import { chirp } from './sound.js'
 
 const colors = ['#5578ff','#f59acb','#ffda45','#191910','#28d8b6']
@@ -20,34 +20,40 @@ export function pal(i) {
     </g></svg>`
 }
 
-const previews = [
-  n => `<div class="ticket"><small>ORDER #1024</small><b>Paper Club</b>
+const previews = {
+  'paypal-hackathon': [2,n => `<div class="ticket"><small>ORDER #1024</small><b>Paper Club</b>
     <div>Paying <strong>${n?'Paper Clone':'Paper Club'}</strong></div>
-    <em>${n?'× Recipient mismatch':'✓ Recipient verified'}</em></div>`,
-  n => `<div class="formats">${['JPG','WebP','PDF','ICO'].map((f,j)=>`<span class="${j===n?'chosen':''}">${f}</span>`).join('')}
-    <strong>☁<small>sky.png</small></strong></div>`,
-  n => `<div class="chart"><small>DAILY REVENUE / ${n?'IST':'UTC'}</small>
+    <em>${n?'× Recipient mismatch':'✓ Recipient verified'}</em></div>`],
+  convi: [4,n => `<div class="formats">${['JPG','WebP','PDF','ICO'].map((f,j)=>`<span class="${j===n?'chosen':''}">${f}</span>`).join('')}
+    <strong>☁<small>sky.png</small></strong></div>`],
+  receipts: [2,n => `<div class="chart"><small>DAILY REVENUE / ${n?'IST':'UTC'}</small>
     <b>${n?'₹84,000':'₹42,000'}</b>
     <div>${[43,65,52,78,71,93,58,82,n?88:34].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>
-    <small>${n?'Feed corrected':'Unexpected drop'}</small></div>`,
-  n => `<div class="risk"><small>UPI TRANSFER / 0${n+1}</small>
+    <small>${n?'Feed corrected':'Unexpected drop'}</small></div>`],
+  hacktoberfest: [3,n => `<div class="risk"><small>UPI TRANSFER / 0${n+1}</small>
     <b>${['₹240','₹9,500','₹31,000'][n]}</b>
     <div class="meter" style="--level:${[15,55,95][n]}%"></div>
-    <strong>${['Allow · regular payee','Hold · new payee','Block · flagged account'][n]}</strong></div>`
-]
+    <strong>${['Allow · regular payee','Hold · new payee','Block · flagged account'][n]}</strong></div>`]
+}
+function preview(p){
+  if(Object.hasOwn(previews,p.repo)) return previews[p.repo]
+  const steps = p.steps ?? [['Project',p.title],['Built with',p.stack]]
+  return [steps.length,n=>`<div class="ticket"><small>${steps[n][0]}</small><b>${steps[n][1]}</b></div>`]
+}
+const number = i=>String(i+1).padStart(2,'0')
 function card(p,i) {
-  return `<article style="--tint:${p.color};--i:${i}" class="project">
+  return `<article style="--tint:${p.color};--i:${i*3/Math.max(3,projects.length-1)}" class="project">
     <div class="project-copy">
-      <small>0${i+1} / ${p.repo}</small>
+      <small>${number(i)} / ${p.repo}</small>
       <h3>${p.title}</h3><p><span class="full-copy">${p.description}</span><span class="short-copy">${p.summary}</span></p>
       <strong>${p.stack}</strong>
       <button class="pill learn" aria-haspopup="dialog" aria-label="Learn more about ${p.title}">Learn more <span aria-hidden="true">↗</span></button>
     </div>
     <div class="preview">
-      ${pal([4,0,1,3][i])}
+      ${pal([4,0,1,3,2][i%5])}
       <div class="window">
         <small><span>● ● ●</span> Sample preview</small>
-        <div class="sample" aria-live="polite">${previews[i](0)}</div>
+        <div class="sample" aria-live="polite">${preview(p)[1](0)}</div>
         <button class="try">${p.label} ↻</button>
       </div>
     </div>
@@ -80,7 +86,7 @@ document.querySelector('#sections').innerHTML = `
       <iframe title="Aakash Singh Mutum résumé"></iframe>
     </dialog>
     <div class="journal">
-      <div class="choices">${stories.map(([skill],i)=>`<button aria-pressed="${!i}"><small>0${i+1}</small> ${skill} <span>↗</span></button>`).join('')}</div>
+      <div class="choices">${stories.map(([skill],i)=>`<button aria-pressed="${!i}"><small>${number(i)}</small> ${skill} <span>↗</span></button>`).join('')}</div>
       <div class="story" aria-live="polite"></div>
     </div>
   </section>
@@ -109,6 +115,10 @@ document.querySelector('#sections').innerHTML = `
   <footer id="contact">
     <div class="signoff"><h2>Say hello<span>.</span></h2><button id="wave" aria-label="Wave hello">${pal(4)}</button></div>
     <a class="mail" href="mailto:${email}">${email} ↗</a>
+    <div class="site-counts" hidden>
+      <span title="Counted once per browser">Visitors <b data-visitors></b></span>
+      <span title="Found all three stars and unlocked Aaki"><i aria-hidden="true">✦✦✦</i> All 3 stars <b data-unlocks></b></span>
+    </div>
     <div class="links">
       <a href="https://github.com/AakashMutum">GitHub ↗</a>
       <a href="${linkedin}">LinkedIn ↗</a>
@@ -118,12 +128,14 @@ document.querySelector('#sections').innerHTML = `
   </footer>`
 
 document.querySelectorAll('.try').forEach((button,i)=>{
+  const p = projects[i]
+  const [count,render] = preview(p)
   let n = 0
   button.onclick = () => {
-    n = (n+1) % [2,4,2,3][i]
-    button.previousElementSibling.innerHTML = previews[i](n)
-    if(i===2) button.textContent = n ? 'Undo correction ↻' : 'Fix time zone ↻'
-    chirp(i)
+    n = (n+1) % count
+    button.previousElementSibling.innerHTML = render(n)
+    if(p.repo==='receipts') button.textContent = n ? 'Undo correction ↻' : 'Fix time zone ↻'
+    chirp(i%5)
     bounce(button.closest('.preview').querySelector('.pal'))
   }
 })
@@ -140,18 +152,18 @@ function show(i) {
   choices.forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
   const box = document.querySelector('.story')
   box.classList.toggle('achievements', skill === 'Hackathons')
-  box.style.background = skill === 'Hackathons' ? '' : projects[i].color
+  box.style.background = skill === 'Hackathons' ? '' : palette[i%palette.length]
   if (skill === 'Hackathons') {
-    mountShelf(box, title, pal, bounce)
+    mountShelf(box, title, pal, bounce, number(i))
     return
   }
-  box.innerHTML = `<small>${skill} / 0${i+1}</small><h3>${title}</h3>
+  box.innerHTML = `<small>${skill} / ${number(i)}</small><h3>${title}</h3>
     ${entries.map(([name,text])=>`<div class="entry"><h4>${name}</h4><p>${text}</p></div>`).join('')}
-    ${pal([1,0,4,3][i])}`
+    ${pal([1,0,4,3,2][i%5])}`
   bounce(box.querySelector('svg'))
 }
 show(0)
-choices.forEach((button,i)=>button.onclick=()=>{show(i);chirp(i)})
+choices.forEach((button,i)=>button.onclick=()=>{show(i);chirp(i%5)})
 document.querySelector('#wave').onclick = e=>{bounce(e.currentTarget.firstChild);chirp(4)}
 
 // Let unusually tall cards scroll normally so zoomed text and controls stay reachable.
