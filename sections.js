@@ -154,6 +154,13 @@ show(0)
 choices.forEach((button,i)=>button.onclick=()=>{show(i);chirp(i)})
 document.querySelector('#wave').onclick = e=>{bounce(e.currentTarget.firstChild);chirp(4)}
 
+// Equal grid rows let one measurement cover every project, including after font loads.
+const stack = document.querySelector('.stack')
+new ResizeObserver(([entry])=>{
+  const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight
+  stack.style.setProperty('--card-height',height+'px')
+}).observe(stack.firstElementChild,{box:'border-box'})
+
 const tape = document.querySelector('.tape')
 for (const type of ['pointerenter', 'pointerleave']) {
   tape.addEventListener(type, event => {

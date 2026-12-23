@@ -97,9 +97,16 @@
   .band button:hover .pal,#wave:hover .pal {scale:1.08 1.16;rotate:-6deg}
   .keys button:hover:not(.lit) {background:#afbaef;color:var(--ink)}
 }
-@media(min-width:900px) and (min-height:740px) and (prefers-reduced-motion:no-preference){
+@media(prefers-reduced-motion:no-preference){
   .project {position:sticky;top:calc(3vh + var(--i)*1.6vh)}
   .project:has(:focus-visible) {z-index:1}
+  @media(max-width:899px),(max-height:739px){
+    .stack {grid-auto-rows:1fr}
+    /* Tall previews scroll fully into view before the next card slides over. */
+    .project {
+      top:calc(min(3svh, 94svh - var(--card-height, 100svh) - 14px) + var(--i)*1.6svh);
+    }
+  }
 }
 @media(prefers-reduced-motion:no-preference) {
   .window,.pal,.iris,.choices button,.choices span,.pill,.try,.controls button {transition:rotate .24s,scale .24s,translate .24s,padding .2s,box-shadow .2s}
@@ -131,6 +138,8 @@
 }
 @media(max-width:540px){
   .project {padding:24px 18px 32px;gap:10px}
+  .project h3 {margin:12px 0}
+  .project-copy strong {margin:1em 0}
   .preview {margin-top:66px}
   .preview>.pal {width:32%;bottom:94%}
   .sample {height:190px;font-size:14px}
