@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "check": "node scripts/check-content.js",
+    "prebuild": "npm run check",
     "build": "vite build",
     "preview": "vite preview"
   },
