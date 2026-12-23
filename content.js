@@ -81,7 +81,7 @@ export const stories = [
     ['International Relations · VIT Chennai','As student coordinator I help organise visits and events for international students, delegates and university partners. I also represented the team at the Pseudomonas conference.'],
     ['How to Hackathon (HTH)','I co-hosted HTH with MIC, bringing together the top five ExaThon India 2026 teams and Exasol India’s leadership.'],
     ['Vibrance 2026 · GameShift','I pitched the game, designed the rules and built round two. My favourite part was seeing people change tactics when the game threw a surprise at them.'],
-    ['International E-Waste Day · 14 October','With a day’s notice, I joined Vibhuti Math to co-host VIT Chennai’s SDG Office event. V. S. Ethiraj and K. Baskaran showed how responsible recycling can give materials from old devices a second life.'],
+    ['International E-Waste Day · 14 October','I co-hosted an event on how to recycle old electronics responsibly and recover useful materials.'],
   ]],
   ['Hackathons', 'Trophy shelf'],
 ]
