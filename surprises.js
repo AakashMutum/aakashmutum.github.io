@@ -3,6 +3,7 @@ import { bounce } from './sections.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const logo = document.querySelector('.logo')
+logo.setAttribute('aria-pressed',document.documentElement.classList.contains('cool'))
 const plane = document.querySelector('.plane')
 const home = document.querySelector('.return-home')
 const hero = document.querySelector('#top')
@@ -34,6 +35,7 @@ export function celebrate(origin) {
 
 logo.onclick = ()=>{
   const on = document.documentElement.classList.toggle('cool')
+  try { localStorage.setItem('portfolio-shades',on?'on':'off') } catch {}
   logo.setAttribute('aria-pressed',on)
   document.dispatchEvent(new Event('sunglasseschange'))
   chirp(on?4:0)

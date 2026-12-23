@@ -13,6 +13,7 @@ let visible = false
 let heroVisible = true
 new IntersectionObserver(([entry])=>{heroVisible = entry.isIntersecting}).observe(document.querySelector('#playground'))
 let timer
+const glides = new Map()
 
 const keys = notes.map((note,i) => {
   const key = document.createElement('button')
@@ -27,12 +28,34 @@ const keys = notes.map((note,i) => {
     if(e.button!==0) return
     key.setPointerCapture(e.pointerId)
     press(e.pointerId,i)
+    glides.set(e.pointerId,{x:e.clientX,y:e.clientY,step:piano.getBoundingClientRect().width/48})
   }
-  key.onlostpointercapture = key.onpointercancel = key.onpointerup = e=>release(e.pointerId)
+  key.onpointermove = glide
+  key.onlostpointercapture = key.onpointercancel = key.onpointerup = e=>{
+    glides.delete(e.pointerId)
+    release(e.pointerId)
+  }
   key.onclick = e=>{if(e.detail===0) strike(i)}
   piano.append(key)
   return key
 })
+
+function glide({pointerId,clientX,clientY}){
+  const last = glides.get(pointerId)
+  if(!last) return
+  // Sample between events so fast swipes still play the narrow black keys.
+  const dx=clientX-last.x, dy=clientY-last.y
+  const count=Math.min(64,Math.ceil(Math.hypot(dx,dy)/last.step))
+  for(let n=1;n<=count;n++){
+    const hit=document.elementFromPoint(last.x+dx*n/count,last.y+dy*n/count)
+    const i=keys.indexOf(hit)
+    if(held.get(pointerId)?.i===i) continue
+    release(pointerId)
+    if(i>=0) press(pointerId,i)
+  }
+  last.x=clientX
+  last.y=clientY
+}
 
 syncSound()
 const practice = document.querySelector('#practice')
@@ -73,7 +96,10 @@ function release(source){
   note.stopVoice()
   if(![...held.values()].some(n=>n.i===note.i)) keys[note.i].classList.remove('held')
 }
-function silence(){ for(const source of held.keys()) release(source) }
+function silence(){
+  glides.clear()
+  for(const source of held.keys()) release(source)
+}
 window.addEventListener('blur',silence)
 document.addEventListener('visibilitychange',silence)
 document.addEventListener('soundchange',silence)
@@ -117,6 +143,7 @@ function showTone(){
   voiceButton.textContent = 'Tone · '+names[voice]+' ↻'
 }
 document.addEventListener('sunglasseschange',showTone)
+showTone()
 voiceButton.onclick = ()=>{
   voice = (voice+1)%3
   showTone()
