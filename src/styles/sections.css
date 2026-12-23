@@ -82,7 +82,7 @@
   box-shadow:inset 0 -9px #ccc7bb;display:flex;align-items:end;justify-content:center;
   padding-bottom:18px;font-size:clamp(16px,2vw,30px);font-weight:bold;touch-action:manipulation
 }
-.keys .sharp {position:absolute;top:0;width:max(24px,8%);height:60%;translate:-50%;background:var(--ink);color:white;box-shadow:inset 0 -8px #48483d}
+.keys .sharp {position:absolute;top:0;width:max(26px,8%);height:60%;translate:-50%;background:var(--ink);color:white;box-shadow:inset 0 -8px #48483d}
 .keys button:focus-visible {outline-offset:-5px;outline-color:#365cff}
 .keys .sharp:focus-visible {outline-color:var(--mint)}
 .keys button.lit {background:#ffda45;color:var(--ink);box-shadow:inset 0 -3px #a99827}

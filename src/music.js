@@ -10,8 +10,7 @@ const tones = ['Bell', 'Flute', 'Arcade']
 const electricTones = ['Lead', 'Pad', 'Drive']
 let voice = 0
 let visible = false
-let heroVisible = true
-new IntersectionObserver(([entry])=>{heroVisible = entry.isIntersecting}).observe(document.querySelector('#playground'))
+const playground = document.querySelector('#playground')
 let timer
 const glides = new Map()
 
@@ -28,7 +27,7 @@ const keys = notes.map((note,i) => {
     if(e.button!==0) return
     key.setPointerCapture(e.pointerId)
     press(e.pointerId,i)
-    glides.set(e.pointerId,{x:e.clientX,y:e.clientY,step:piano.getBoundingClientRect().width/48})
+    glides.set(e.pointerId,{x:e.clientX,y:e.clientY,step:piano.getBoundingClientRect().width/64})
   }
   key.onpointermove = glide
   key.onlostpointercapture = key.onpointercancel = key.onpointerup = e=>{
@@ -153,6 +152,7 @@ const demo = document.querySelector('#demo')
 const title = document.querySelector('#song-title')
 const songs = document.querySelector('#songs')
 export let selected = library[0]
+title.textContent = selected[0]
 let request
 export function stop() {
   silence()
@@ -279,9 +279,16 @@ new IntersectionObserver(([entry])=>{
   if(!visible && timer) stop()
 }).observe(piano)
 document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()})
+function onScreen(element){
+  const {top,bottom} = element.getBoundingClientRect()
+  return top < innerHeight && bottom > 0
+}
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]') || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.target.isContentEditable ||
-    e.target.matches('input,textarea,select') || (!visible && !(heroVisible && enabled))) return
+    e.target.matches('input,textarea,select')) return
   const i = keyboard.indexOf(e.key.toUpperCase())
-  if(i!==-1 && e.key.length===1) press(e.code||e.key,i)
+  if(i===-1 || e.key.length!==1) return
+  // A key can arrive before the visibility observer after a jump to #play.
+  visible = onScreen(piano)
+  if(visible || (enabled && onScreen(playground))) press(e.code||e.key,i)
 })

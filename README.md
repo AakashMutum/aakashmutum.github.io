@@ -15,6 +15,20 @@ npm run dev
 
 Open the URL Vite prints. Run `npm run check` to validate the content. Run `npm run build` followed by `npm run preview` to try the production build. Local sessions leave the public counters untouched.
 
+## Where things live
+
+| Path | Responsibility |
+| --- | --- |
+| [content.js](content.js) | Edit public copy, projects, contact links, skills, tabs, awards and timeline here. |
+| [index.html](index.html) and [main.js](main.js) | Hero, metadata, saved theme restoration, stylesheet order and feature initialization. |
+| [src/](src/) | Browser modules. Start with [sections.js](src/sections.js) for the generated page structure and button handlers. |
+| [src/styles/](src/styles/) | Hero and typography in `hero.css`, sections and card breakpoints in `sections.css`, gallery and résumé in `dialogs.css`, medals in `shelf.css`, controls in `controls.css`, night colors in `theme.css`, games in `arcade.css`, clouds and Aaki in `sky.css`. |
+| [public/](public/) | Files served unchanged at the site root. Use exact filenames, including case. |
+| [scripts/](scripts/) and [tests/](tests/) | Content validation and browser regression tests. |
+| [supabase/migrations/](supabase/migrations/) | Versioned database changes. The Pages workflow only deploys frontend files. |
+
+For a content-only update, edit the relevant list, save, run `npm run check`, and review it in the dev server. For a new interaction, put its logic in `src/`, import the module after the markup it needs in `main.js`, and cover the interaction in [the browser tests](tests/portfolio.spec.js).
+
 ## Update the portfolio
 
 **Start in [content.js](content.js).** The order of each list is the display order. Keep entries in first person and use short, specific descriptions. Use plain text in these trusted source files. Escape literal HTML characters such as `<` as `&lt;`. Avoid adding unreviewed markup.
@@ -58,7 +72,7 @@ slides: [
 ],
 ```
 
-The third field is an optional tab label. Images, GIFs, MP4, WebM and GitHub user-attachment video links work. [gallery.js](gallery.js) loads the selected media when the dialog opens and removes it on close. The four original projects use custom simulations keyed by repository slug in [sections.js](sections.js). Keep the slug in sync if you rename one. Regular cards need no renderer changes.
+The third field is an optional tab label. Images, GIFs, MP4, WebM and GitHub user-attachment video links work. [gallery.js](src/gallery.js) loads the selected media when the dialog opens and removes it on close. The four original projects use custom simulations keyed by repository slug in [sections.js](src/sections.js). Keep the slug in sync if you rename one. Regular cards need no renderer changes.
 
 ### Add leadership, volunteering, clubs or experience
 
@@ -99,36 +113,50 @@ For other events, append a row to the appropriate year in `timeline`. The third 
 
 | Change | Where to edit |
 | --- | --- |
-| Email and LinkedIn | Top of [content.js](content.js) |
+| Email, LinkedIn, bio and skills ribbon | Top of [content.js](content.js) |
 | Hero, title and search description | [index.html](index.html) |
-| Bio, skills ribbon, footer and section headings | [sections.js](sections.js) |
+| Footer and section headings | [sections.js](src/sections.js) |
 | Résumé | Replace [the PDF](public/aakash-singh-mutum.pdf) with the same filename. Review the public contact details first. |
-| Tunes | Add a row in [songbook.js](songbook.js). Follow an existing arrangement for note lengths and pitch. The piano and Orbit Beats share the library. |
+| Tunes | Add a row in [songbook.js](src/songbook.js). Follow an existing arrangement for note lengths and pitch. The piano and Orbit Beats share the library. |
 
 ## How it works
 
-The site uses HTML, CSS, vanilla JavaScript modules and Vite. [main.js](main.js) imports the styles and features. [sections.js](sections.js) creates the section markup before the other modules attach listeners. Fonts are bundled from Fontsource. GitHub Pages serves the static build.
+The site uses HTML, CSS, vanilla JavaScript modules and Vite. [main.js](main.js) imports the styles and features. [sections.js](src/sections.js) creates the section markup before the other modules attach listeners. Fonts are bundled from Fontsource. GitHub Pages serves the static build.
 
 | Feature | Implementation |
 | --- | --- |
-| Characters and theme | [scene.js](scene.js) draws SVG characters. [night.js](night.js) handles the lamp. [surprises.js](surprises.js) toggles sunglasses and [sky.css](sky.css) controls the clouds and pet. |
-| Work and experience | CSS sticky cards stack with a small offset. A resize observer lets tall cards scroll normally. [shelf.js](shelf.js) renders the medals and expandable timeline. |
-| Music | [sound.js](sound.js) synthesizes tones with Web Audio. [music.js](music.js) tracks held notes per input, samples pointer paths for slides and handles guided practice. Sunglasses switch the instrument bank. The Session supplies optional online tune search. |
-| Games | [arcade.js](arcade.js) runs Star Catch and Double Take. [rhythm.js](rhythm.js) maps song notes to D, F, J and K. Personal bests stay in local storage. |
-| Aaki | [discover.js](discover.js) remembers the project preview, résumé star and footer wave. Completing all three unlocks Aaki. Drag to change roaming height, use the arrow keys to move or press End to return to the bottom. The footer can hide or restore the cat. |
+| Characters and theme | [scene.js](src/scene.js) draws SVG characters. [night.js](src/night.js) handles the lamp. [surprises.js](src/surprises.js) toggles sunglasses and [sky.css](src/styles/sky.css) controls the clouds and pet. |
+| Work and experience | CSS sticky cards stack with a small offset. A resize observer lets tall cards scroll normally. [shelf.js](src/shelf.js) renders the medals and expandable timeline. |
+| Music | [sound.js](src/sound.js) synthesizes tones with Web Audio. [music.js](src/music.js) tracks held notes per input, samples pointer paths for slides and handles guided practice. Sunglasses switch the instrument bank. The Session supplies optional online tune search. |
+| Games | [arcade.js](src/arcade.js) runs Star Catch and Double Take. [rhythm.js](src/rhythm.js) maps song notes to D, F, J and K. Personal bests stay in local storage. |
+| Aaki | [discover.js](src/discover.js) remembers the project preview, résumé star and footer wave. Completing all three unlocks Aaki. Drag to change roaming height, use the arrow keys to move or press End to return to the bottom. The footer can hide or restore the cat. |
 
 ## Visitor and star counts
 
-[stats.js](stats.js) runs on `aakashmutum.github.io` only. It sends a random browser UUID and an unlock flag to the Supabase `portfolio_counts` function on load and when the third star is found. A returning visitor with an existing unlock counts on their next visit. Refreshing, hiding Aaki or replaying a game won't increase the totals.
+[stats.js](src/stats.js) runs on `aakashmutum.github.io` only. It sends a random browser UUID and an unlock flag to the Supabase `portfolio_counts` function on load and when the third star is found. A returning visitor with an existing unlock counts on their next visit. Refreshing, hiding Aaki or replaying a game won't increase the totals.
 
 The [database migration](supabase/migrations/20261223070125_portfolio_counts.sql) creates a private table with one row per UUID. The function can insert a visit or change an unlock to true. It returns only the two totals. Browser clients use a publishable key. Keep privileged keys out of this repository. The existing project already has the migration applied.
 
 Counts are approximate. Devices, browser profiles and cleared storage can count separately. Automated requests can affect the totals. With storage disabled the site requests totals without registering a visitor. If the service is unavailable the site still works. The counts start when tracking goes live.
 
-For a new installation, apply the migration once to an empty Supabase project, then update the endpoint, publishable key and production hostname in `stats.js`. To check totals without adding a visitor, run `select public.portfolio_counts(null, false);` in the project's SQL editor.
+For a new installation, apply the migration once to an empty Supabase project, then update the endpoint, publishable key and production hostname in `src/stats.js`. To check totals without adding a visitor, run `select public.portfolio_counts(null, false);` in the project's SQL editor.
+
+## Run the browser tests
+
+Install the two browser engines once and after upgrading Playwright. On Linux CI use the `--with-deps` flag as shown in [the workflow](.github/workflows/pages.yml).
+
+```sh
+npx playwright install --only-shell chromium webkit
+npm run build
+npm test
+```
+
+Tests start their own production preview on port 4293. They exercise phone and desktop Chromium and a phone-sized WebKit viewport. Tests simulate the stats service and online search failures. They do not register visits. To isolate one problem, try `npm test -- --project=phone -g piano`. For a failed test, open the trace using the command printed in the failure report.
+
+The suite checks navigation, preferences, project samples, local media, résumé, shelf, unlocks, storage failures, chords and glides, song practice, games, small landscape layouts and automated accessibility rules. Browser emulation cannot reproduce every device's audio latency or PDF viewer. After media changes, check the hosted video and the résumé link on a real phone as well.
 
 ## Check and publish
 
 1. Run `npm run build`. The [content check](scripts/check-content.js) runs first and catches missing local media, duplicate repository names and malformed entries.
 2. Preview at a narrow phone width and on a laptop. Check both themes, the last card's preview and gallery, each changed tab, and the last medal. Test keyboard focus and reduced motion.
-3. Commit the edited files and push to `main`. [GitHub Actions](.github/workflows/pages.yml) installs locked dependencies, builds the site and publishes `dist` to GitHub Pages. Check the deployment run and open the live page. Keep generated files and `node_modules` out of Git.
+3. Commit the edited files and push to `main`. [GitHub Actions](.github/workflows/pages.yml) installs locked dependencies, builds the site, runs the browser tests and publishes `dist` only if those steps pass. Check the deployment run and open the live page. Keep generated files and `node_modules` out of Git.

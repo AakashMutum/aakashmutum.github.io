@@ -1,4 +1,4 @@
-import { projects } from './content.js'
+import { projects } from '../content.js'
 
 const gallery = document.querySelector('#gallery')
 gallery.onclose = ()=>gallery.replaceChildren()

@@ -1,5 +1,5 @@
 import { mountShelf } from './shelf.js'
-import { palette, projects, stories, email, linkedin } from './content.js'
+import { bio, skills, palette, projects, stories, email, linkedin } from '../content.js'
 import { chirp } from './sound.js'
 
 const colors = ['#5578ff','#f59acb','#ffda45','#191910','#28d8b6']
@@ -71,11 +71,11 @@ document.querySelector('#sections').innerHTML = `
     <dialog id="gallery" aria-labelledby="gallery-title"></dialog>
   </section>
   <div class="tape">
-    <div class="roll"><span>TypeScript ✳ Python ✳ C# ✳ SQL ✳ Game design ✳ Web Audio ✳ </span></div>
+    <div class="roll"><span>${skills.join(' ✳ ')} ✳ </span></div>
   </div>
   <section id="about">
     <h2>Outside the code<span>.</span></h2>
-    <p>I’m Aakash Singh Mutum. I love trying new things, building projects and meeting people. I’m fascinated by space. I also love playing basketball, listening to music and producing my own tracks. That little piano below is yours to play.</p>
+    <p>${bio}</p>
     <button class="pill" id="view-resume" aria-haspopup="dialog">View résumé <span aria-hidden="true">↗</span></button>
     <dialog id="resume" aria-labelledby="resume-heading">
       <div class="heading-row">
@@ -98,7 +98,7 @@ document.querySelector('#sections').innerHTML = `
       <div class="synth">
         <div class="controls"><span class="display">♫</span><button id="voice">Tone · Bell ↻</button><button id="demo">▶ Play tune</button></div>
         <div class="songbar"><button id="browse" aria-haspopup="dialog">⌕ Find a song</button>
-          <span id="song-title">Ode to Joy</span><button id="next" aria-label="Next song">⇥</button>
+          <span id="song-title"></span><button id="next" aria-label="Next song">⇥</button>
         </div>
         <div class="practice-row">
           <button id="practice" aria-pressed="false">Play it yourself</button>

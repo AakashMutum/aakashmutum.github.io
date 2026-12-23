@@ -73,7 +73,7 @@ function matchPairs(body,status) {
   const cards = [...body.querySelectorAll('button')]
   function update(){
     status.textContent = cleared===6 ? 'All pairs in '+moves+' moves! Best: '+record('pair-best',moves,true)
-      : cleared+'/6 pairs · '+moves+' moves'
+      : cleared+'/6 pairs · '+moves+(moves===1?' move':' moves')
   }
   update()
   cards.forEach((card,i)=>card.onclick=()=>{

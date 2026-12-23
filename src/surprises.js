@@ -9,8 +9,8 @@ const home = document.querySelector('.return-home')
 const hero = document.querySelector('#top')
 
 new IntersectionObserver(([entry])=>{
-  home.hidden = entry.isIntersecting
-}).observe(hero)
+  home.hidden = entry.intersectionRatio >= .1
+},{threshold:.1}).observe(hero)
 home.onclick = () => logo.focus({preventScroll:true})
 
 export function celebrate(origin) {

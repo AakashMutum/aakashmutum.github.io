@@ -1,4 +1,4 @@
-import { awards, timeline } from './content.js'
+import { awards, timeline } from '../content.js'
 import { chirp } from './sound.js'
 
 const metals = ['#ffd447','#d7e4ee','#dca174','#80e6cc']

@@ -1,5 +1,8 @@
 export const email = 'aakash.mutum@gmail.com'
 export const linkedin = 'https://www.linkedin.com/in/aakashsinghmutum/'
+export const bio = 'I’m Aakash Singh Mutum. I love trying new things, building projects and meeting people. I’m fascinated by space. I also love playing basketball, listening to music and producing my own tracks. That little piano below is yours to play.'
+export const skills = ['TypeScript', 'Python', 'C#', 'SQL', 'Game design', 'Web Audio']
+
 // Add or reorder cards here. See README.md for a minimal example.
 export const palette = ['#90e6d6','#a8bbff','#f6b8d8','#f9dc75']
 export const projects = [
