@@ -201,6 +201,25 @@ test('arcade controls and cleanup',async ({page})=>{
   }
 })
 
+test('Star Catch reports misses and saves a completed round',async ({page})=>{
+  // Advancing a full round frame by frame is slower under WebKit on CI.
+  test.setTimeout(120000)
+  await page.clock.install({time:new Date('2026-01-01T00:00:00Z')})
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+  await page.locator('.cabinets button').first().evaluate(el=>el.click())
+  await page.locator('#game .run').evaluate(el=>el.click())
+  for(let turn=0;turn<=12;turn++){
+    await page.locator('#game .sky').evaluate((sky,miss)=>{
+      const target=parseFloat(sky.querySelector('.falling').style.left)/20
+      sky.querySelectorAll('button')[(target+(miss?1:0))%5].click()
+    },turn===0)
+    // Each catch shortens the fall. Allow one frame for the next star.
+    await page.clock.runFor(1850-Math.max(0,turn-1)*85+18)
+  }
+  await expect(page.locator('#game [role=status]')).toHaveText('12/12 stars · Best: 12')
+  expect(await page.evaluate(()=>localStorage.getItem('star-best'))).toBe('12')
+})
+
 test('both themes, reduced motion and accessibility',async ({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.addScriptTag({path:axePath})

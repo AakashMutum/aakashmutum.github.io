@@ -136,8 +136,12 @@ function catchStars(body,status){
     lane = Math.min(4,Math.max(0,n))
     actor.style.left = lane*20+'%'
   }
+  function total(){
+    return endless ? caught+(caught===1?' star':' stars') : caught+'/12 stars'
+  }
   function update(){
-    status.textContent = (endless?caught+' stars · Best '+high:caught+'/12 stars')+' · '+(3-missed)+' lives'
+    const lives=3-missed
+    status.textContent = total()+(endless?' · Best '+high:'')+' · '+lives+(lives===1?' life':' lives')
   }
   function nextStar(){
     elapsed=0
@@ -174,7 +178,8 @@ function catchStars(body,status){
         done=true
         prize.hidden=true
         const best=endless ? high : record('star-best',caught)
-        status.textContent=(endless?caught+' stars':caught===12?'Perfect catch!':caught+'/12 stars')+' · Best: '+best
+        const perfect=!endless && caught===12 && missed===0
+        status.textContent=(perfect?'Perfect catch!':total())+' · Best: '+best
         run.textContent='Play again'
         return
       }
