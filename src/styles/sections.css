@@ -183,7 +183,7 @@
   .project h3 {font-size:clamp(34px,9vw,48px);margin:9px 0}
   #sections .project p {font-size:clamp(15px,4.2vw,17px);line-height:1.35;margin:0}
   .project-copy strong {margin:12px 0}
-  .project button {padding:8px 15px;min-height:44px;font-size:15px}
+  .project :is(button,.learn) {padding:8px 15px;min-height:44px;font-size:15px}
   .preview {margin-top:16px}
   .preview>.pal {width:min(27%,76px);right:5%;bottom:97%}
   .window {padding-bottom:12px}
@@ -203,7 +203,7 @@
   .project h3 {margin:5px 0;font-size:32px}
   #sections .project p {font-size:15px}
   .project-copy strong {margin:8px 0;font-size:13px}
-  .project button {padding:6px 12px;font-size:14px}
+  .project :is(button,.learn) {padding:6px 12px;font-size:14px}
   .sample {height:136px;font-size:13px}
   .sample b {font-size:24px}
   .ticket div {margin:6px 0;padding-top:6px}

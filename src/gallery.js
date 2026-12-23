@@ -5,7 +5,9 @@ gallery.onclose = ()=>gallery.replaceChildren()
 gallery.onclick = e=>{if(e.target===gallery) gallery.close()}
 
 document.querySelectorAll('.learn').forEach((btn,i)=>{
-  btn.onclick = ()=>{
+  btn.onclick = event=>{
+    if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
     const {repo,title,color,details,slides} = projects[i]
     gallery.style.setProperty('--tint',color)
     gallery.innerHTML = `<div class="inside">

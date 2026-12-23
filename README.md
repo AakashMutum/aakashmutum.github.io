@@ -21,7 +21,7 @@ Open the URL Vite prints. Run `npm run check` to validate the content. Run `npm 
 | --- | --- |
 | [content.js](content.js) | Edit public copy, projects, contact links, skills, tabs, awards and timeline here. |
 | [index.html](index.html) and [main.js](main.js) | Hero, metadata, saved theme restoration, stylesheet order and feature initialization. |
-| [src/](src/) | Browser modules. Start with [sections.js](src/sections.js) for the generated page structure and button handlers. |
+| [src/](src/) | Browser modules. Start with [markup.js](src/markup.js) for the generated page structure and [sections.js](src/sections.js) for button handlers. |
 | [src/styles/](src/styles/) | Hero and typography in `hero.css`, sections and card breakpoints in `sections.css`, gallery and résumé in `dialogs.css`, medals in `shelf.css`, controls in `controls.css`, night colors in `theme.css`, games in `arcade.css`, clouds and Aaki in `sky.css`. |
 | [public/](public/) | Files served unchanged at the site root. Use exact filenames, including case. |
 | [scripts/](scripts/) and [tests/](tests/) | Content validation and browser regression tests. |
@@ -72,7 +72,7 @@ slides: [
 ],
 ```
 
-The third field is an optional tab label. Images, GIFs, MP4, WebM and GitHub user-attachment video links work. [gallery.js](src/gallery.js) loads the selected media when the dialog opens and removes it on close. The four original projects use custom simulations keyed by repository slug in [sections.js](src/sections.js). Keep the slug in sync if you rename one. Regular cards need no renderer changes.
+The third field is an optional tab label. Images, GIFs, MP4, WebM and GitHub user-attachment video links work. [gallery.js](src/gallery.js) loads the selected media when the dialog opens and removes it on close. The four original projects use custom simulations keyed by repository slug in [markup.js](src/markup.js). Keep the slug in sync if you rename one. Regular cards need no renderer changes.
 
 ### Add leadership, volunteering, clubs or experience
 
@@ -115,13 +115,13 @@ For other events, append a row to the appropriate year in `timeline`. The third 
 | --- | --- |
 | Email, LinkedIn, bio and skills ribbon | Top of [content.js](content.js) |
 | Hero, title and search description | [index.html](index.html) |
-| Footer and section headings | [sections.js](src/sections.js) |
+| Footer and section headings | [markup.js](src/markup.js) |
 | Résumé | Replace [the PDF](public/aakash-singh-mutum.pdf) with the same filename. Review the public contact details first. |
 | Tunes | Add a row in [songbook.js](src/songbook.js). Follow an existing arrangement for note lengths and pitch. The piano and Orbit Beats share the library. |
 
 ## How it works
 
-The site uses HTML, CSS, vanilla JavaScript modules and Vite. [main.js](main.js) imports the styles and features. [sections.js](src/sections.js) creates the section markup before the other modules attach listeners. Fonts are bundled from Fontsource. GitHub Pages serves the static build.
+The site uses HTML, CSS, vanilla JavaScript modules and Vite. [main.js](main.js) imports the styles and features. [markup.js](src/markup.js) generates the section HTML at build time through [vite.config.js](vite.config.js). The browser modules attach listeners to that HTML. Fonts are bundled from Fontsource. GitHub Pages serves the static build.
 
 | Feature | Implementation |
 | --- | --- |
@@ -130,6 +130,14 @@ The site uses HTML, CSS, vanilla JavaScript modules and Vite. [main.js](main.js)
 | Music | [sound.js](src/sound.js) synthesizes tones with Web Audio. [music.js](src/music.js) tracks held notes per input, samples pointer paths for slides and handles guided practice. Sunglasses switch the instrument bank. The Session supplies optional online tune search. |
 | Games | [arcade.js](src/arcade.js) runs Star Catch and Double Take. [rhythm.js](src/rhythm.js) maps song notes to D, F, J and K. Personal bests stay in local storage. |
 | Aaki | [discover.js](src/discover.js) remembers the project preview, résumé star and footer wave. Completing all three unlocks Aaki. Drag to change roaming height, use the arrow keys to move or press End to return to the bottom. The footer can hide or restore the cat. |
+
+## Search and link previews
+
+Vite renders the projects, bio, first journal tab and contact links into the initial HTML using [content.js](content.js). Adding a project automatically adds its repository link. A regular click opens the gallery, while opening the link in a new tab goes straight to GitHub.
+
+Edit the page title, description and sharing tags in [index.html](index.html). Keep the Google verification tag in place. The profile data in [vite.config.js](vite.config.js) connects the full name to GitHub and LinkedIn. Refresh [social.jpg](public/social.jpg) with a 1200 × 630 screenshot when the hero changes.
+
+The [sitemap](public/sitemap.xml) lists the homepage once because sections share one URL. If the domain changes, update the URLs in the HTML, Vite config, sitemap, [robots.txt](public/robots.txt) and [search tests](tests/search.spec.js). Verify the new URL prefix in [Google Search Console](https://search.google.com/search-console) and submit its sitemap. Use URL Inspection to check indexing and Performance to see search queries.
 
 ## Visitor and star counts
 
