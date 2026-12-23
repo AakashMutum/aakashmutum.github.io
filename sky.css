@@ -80,3 +80,10 @@ body:has(.familiar:not([hidden])) #sections #contact {padding-bottom:128px!impor
 .familiar .pet strong {position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
 .familiar .pet:not(:hover,:focus-visible) strong {visibility:hidden}
 .familiar .pet:active strong {visibility:hidden}
+.site-counts:not([hidden]) {
+  display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 20px;
+  font-size:clamp(14px,1.3vw,19px);font-weight:550
+}
+.site-counts b {font-variant-numeric:tabular-nums;font-size:1.3em;letter-spacing:-.04em}
+.site-counts i {font-style:normal;color:#00776c;letter-spacing:-.08em;margin-right:4px}
+.night .site-counts i {color:#ffda45}

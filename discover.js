@@ -1,6 +1,7 @@
 import { enabled, tone, chirp, purr } from './sound.js'
 import { bounce } from './sections.js'
 import { celebrate } from './surprises.js'
+import { startStats } from './stats.js'
 
 // Keep the melody running across the gaps between characters.
 const hero = document.querySelector('#top')
@@ -84,6 +85,7 @@ const locations=['work','about','contact']
 const hints=['Try a project preview','Find the star near the résumé','Wave to the character by the email']
 let found=[]
 try {found=locations.filter(id=>localStorage.getItem('aaki-'+id)==='yes')} catch {}
+startStats(found.length===locations.length)
 let hidden=false
 try { hidden=localStorage.getItem('hide-aaki')==='yes' } catch {}
 const still=matchMedia('(prefers-reduced-motion: reduce)')
@@ -190,6 +192,7 @@ hidePet.onclick=togglePet.onclick=()=>{
 function find(id){
   if(found.includes(id)) return
   found.push(id)
+  if(found.length===locations.length) document.dispatchEvent(new Event('aaki-unlocked'))
   try{localStorage.setItem('aaki-'+id,'yes')}catch{}
   render()
   announce(familiar.hidden ? clue.textContent : '✦ Aaki unlocked! Tap to pet or drag to move.')
