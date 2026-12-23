@@ -35,6 +35,7 @@ export function celebrate(origin) {
 logo.onclick = ()=>{
   const on = document.documentElement.classList.toggle('cool')
   logo.setAttribute('aria-pressed',on)
+  document.dispatchEvent(new Event('sunglasseschange'))
   chirp(on?4:0)
   if(on) celebrate(document.querySelector('#playground'))
   hero.querySelectorAll('.friend').forEach(bounce)

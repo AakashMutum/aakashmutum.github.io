@@ -1,5 +1,5 @@
 import { bounce } from './sections.js'
-import { enabled, prepareMusic, syncSound, tone, holdTone } from './sound.js'
+import { enabled, prepareMusic, syncSound, tone, holdTone, sunglassesOn } from './sound.js'
 
 const piano = document.querySelector('.keys')
 const display = document.querySelector('.display')
@@ -7,6 +7,7 @@ const band = [...document.querySelectorAll('.band button')]
 const keyboard = 'AWSEDFTGYHUJK'
 const notes = 'C C♯ D D♯ E F F♯ G G♯ A A♯ B C'.split(' ')
 const tones = ['Bell', 'Flute', 'Arcade']
+const electricTones = ['Lead', 'Pad', 'Drive']
 let voice = 0
 let visible = false
 let heroVisible = true
@@ -93,6 +94,7 @@ function strike(i, pitch=i, sustain=false) {
   }
   let stopVoice
   if (sustain) stopVoice=holdTone(pitch,voice)
+  else if (sunglassesOn()) tone(pitch,'sine',.85,voice)
   else if (voice===0) {
     tone(pitch,'sine',1.65)
     tone(pitch+12,'sine',.36)
@@ -109,10 +111,16 @@ function strike(i, pitch=i, sustain=false) {
   return stopVoice
 }
 band.forEach((button,i)=>button.onclick=()=>strike(i*3))
-document.querySelector('#voice').onclick = e=>{
+const voiceButton = document.querySelector('#voice')
+function showTone(){
+  const names = sunglassesOn() ? electricTones : tones
+  voiceButton.textContent = 'Tone · '+names[voice]+' ↻'
+}
+document.addEventListener('sunglasseschange',showTone)
+voiceButton.onclick = ()=>{
   voice = (voice+1)%3
-  e.currentTarget.textContent = 'Tone · '+tones[voice]+' ↻'
-  tone(7,voice===2?'triangle':'sine')
+  showTone()
+  tone(7,voice===2?'triangle':'sine',.9,voice)
 }
 import { library, arrange } from './songbook.js'
 const demo = document.querySelector('#demo')

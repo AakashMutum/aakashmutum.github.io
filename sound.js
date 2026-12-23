@@ -42,9 +42,57 @@ document.addEventListener('click',e=>{
 })
 syncSound()
 
+export const sunglassesOn = () => document.documentElement.classList.contains('cool')
+
+// A short pitch bend and a closing filter give the two strings a picked attack.
+function electric(audio, step, voice, duration) {
+  const t = audio.currentTime
+  const hz = 261.626 * 2 ** (step / 12)
+  const pad = voice === 1
+  const drive = voice === 2
+  const filter = audio.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.Q.value = .8
+  filter.frequency.setValueAtTime(Math.min(9000,hz * (pad ? 5 : 13)),t)
+  filter.frequency.exponentialRampToValueAtTime(Math.min(7000,hz * (drive ? 6 : 2.8)),t + (pad ? .5 : .16))
+  const amp = audio.createGain()
+  const attack = pad ? .045 : .005
+  const peak = drive ? .048 : .06
+  amp.gain.setValueAtTime(0,t)
+  amp.gain.linearRampToValueAtTime(peak,t+attack)
+  const decay = duration ? Math.min(.28,duration*.5) : .32
+  amp.gain.exponentialRampToValueAtTime(peak*.54,t+decay)
+  filter.connect(amp).connect(audio.destination)
+  const strings = [0,1].map(i=>{
+    const osc = audio.createOscillator()
+    osc.type = i ? (drive ? 'square' : 'triangle') : 'sawtooth'
+    osc.frequency.value = hz
+    const cents = i ? 6 : -4
+    osc.detune.setValueAtTime(cents+(pad ? 0 : 24),t)
+    osc.detune.linearRampToValueAtTime(cents,t+.045)
+    osc.connect(filter)
+    osc.start(t)
+    return osc
+  })
+  function fade(end){
+    amp.gain.exponentialRampToValueAtTime(.0001,end)
+    strings.forEach(osc=>osc.stop(end+.01))
+  }
+  if(duration) return fade(t+duration)
+  return ()=>{
+    if(audio.state==='closed') return
+    const end = Math.max(t+attack,audio.currentTime)
+    const level = peak * .54 ** Math.min(1,(end-t-attack)/(decay-attack))
+    amp.gain.cancelScheduledValues(end)
+    amp.gain.linearRampToValueAtTime(level,end)
+    fade(end+.24)
+  }
+}
+
 // One short envelope per voice lets chords ring out without a sample library.
-export function tone(step, type = 'sine', duration = .9) {
+export function tone(step, type = 'sine', duration = .9, voice = 0) {
   if (!enabled || !context || context.state !== "running") return
+  if (sunglassesOn()) return electric(context,step,voice,duration)
   const osc = context.createOscillator()
   const gain = context.createGain()
   const t = context.currentTime
@@ -65,6 +113,7 @@ export function chirp(index) {
 export function holdTone(step, voice) {
   const audio = context
   if (!enabled || !audio) return () => {}
+  if (sunglassesOn()) return electric(audio,step,voice)
   const t = audio.currentTime
   const fundamental = 261.626 * 2 ** (step / 12)
   const gain = audio.createGain()
