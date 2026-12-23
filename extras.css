@@ -64,5 +64,19 @@
   .tracks button span {font-size:16px}
   #game select,.modes,.beat-actions {margin-block:3px;padding-block:4px}
 }
+@media(max-height:450px) and (orientation:landscape){
+  #game {max-height:100dvh}
+  #game .inside {padding:5px 10px}
+  #game .heading-row h3 {font-size:21px}
+  #game .heading-row :is(button,.close),#game .modes button,#game .steer button,#game .pill {
+    min-height:34px;height:34px;padding-block:3px
+  }
+  #game .inside :is(.modes,.game-bar,.beat-actions,.steer,select) {margin:3px 0;padding-block:0}
+  #game .inside select {height:32px}
+  #sections #game .game-body p {margin:3px 0;font-size:13px}
+  #game .sky {height:clamp(90px,100dvh - 205px,190px);min-height:0}
+  #game .deck {width:min(100%,80dvh);margin:0 auto}
+  #game .game-bar .fan {width:28px}
+}
 .cool :is(.deck,.logo,.return-home) img {content:url('/cool.svg')}
 .cool .logo img {transform:rotate(10deg)}

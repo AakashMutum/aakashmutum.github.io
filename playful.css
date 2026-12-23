@@ -58,6 +58,8 @@
 .night .window .try:hover,.night dialog .pill:hover {background:#ffda45}
 .night #wave svg {filter:drop-shadow(0 0 1px white)}
 .night dialog input {color:var(--ink)}
+.night .results button {color:var(--paper)}
+.night .secret {color:#ffda45}
 #arcade {max-width:980px;margin:clamp(68px,8vw,128px) auto 0}
 #play p a {margin-left:.3em;color:var(--mint);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 .night .friend[data-voice="3"] svg>g>path:first-child,.night .friend[data-voice="0"] svg>g>path:last-child {stroke:var(--paper)}

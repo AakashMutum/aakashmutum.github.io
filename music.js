@@ -84,7 +84,6 @@ let sequence = ''
 const held = new Map()
 function press(source,i){
   if(held.has(source)) return
-  prepareMusic()
   const stopVoice = strike(i,i,true)
   held.set(source,{i,stopVoice})
   keys[i].classList.add('held')
@@ -132,8 +131,8 @@ function strike(i, pitch=i, sustain=false) {
   keys[i].release = setTimeout(()=>keys[i].classList.remove('lit'),190)
   const who = Math.round(i/3)
   piano.dispatchEvent(new Event('note'))
-  bounce(band[who].firstChild)
-  if (!visible) bounce(document.querySelector('[data-voice="'+who+'"]'))
+  if (visible) bounce(band[who].firstChild)
+  else bounce(document.querySelector('[data-voice="'+who+'"]'))
   return stopVoice
 }
 band.forEach((button,i)=>button.onclick=()=>strike(i*3))
@@ -156,6 +155,7 @@ const songs = document.querySelector('#songs')
 export let selected = library[0]
 let request
 export function stop() {
+  silence()
   endPractice()
   clearTimeout(timer)
   timer = null
@@ -226,8 +226,9 @@ songs.onclick = e=>{if(e.target===songs) songs.close()}
 songs.onclose = ()=>request?.abort()
 async function online(path,ready) {
   request?.abort()
-  request = new AbortController()
-  const {signal} = request
+  const current = request = new AbortController()
+  const {signal} = current
+  const timeout = setTimeout(()=>current.abort('timeout'),10000)
   status.textContent = 'Looking up tunes…'
   try {
     const response = await fetch('https://thesession.org/tunes/'+path,{signal,referrerPolicy:'no-referrer'})
@@ -238,7 +239,12 @@ async function online(path,ready) {
       ready(data)
     }
   } catch {
-    if(!signal.aborted) status.textContent = 'Couldn’t load this tune list. The offline classics are still available.'
+    if(!signal.aborted || signal.reason==='timeout'){
+      list(library,choose)
+      status.textContent = 'Couldn’t reach the songbook. Try one of these built-in tunes.'
+    }
+  } finally {
+    clearTimeout(timeout)
   }
 }
 songs.querySelector('form').onsubmit = event=>{
@@ -255,7 +261,7 @@ songs.querySelector('form').onsubmit = event=>{
         const setting = detail.settings?.find(s=>s.abc)
         if(!setting) throw Error()
         const song = [name,setting.member?.name,setting.abc,200,setting.key]
-        if(!arrange(song).length) throw Error()
+        if(!arrange(song).some(([note])=>note>=0)) throw Error()
         choose(song)
         const credit = document.createElement('a')
         credit.href = 'https://thesession.org/tunes/'+Number(id)+'#setting'+Number(setting.id)

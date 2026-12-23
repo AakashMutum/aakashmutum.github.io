@@ -27,6 +27,11 @@ document.querySelectorAll('.learn').forEach((btn,i)=>{
       stage.innerHTML = (video ? `<video controls playsinline preload="metadata" src="${url}" aria-label="${caption}"></video>`
         : `<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${caption}"></a>`)+
         `<figcaption>${caption} · <a target="_blank" rel="noopener" href="${url}">Open full size ↗</a></figcaption>`
+      const media = stage.querySelector('video,img')
+      media.onerror = ()=>{
+        media.hidden = true
+        stage.querySelector('figcaption').prepend('Preview unavailable. ')
+      }
     }
     tabs.forEach((tab,j)=>tab.onclick=()=>select(j))
     if(slides.length) select(0)

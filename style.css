@@ -1,4 +1,11 @@
-@import "@fontsource-variable/dm-sans/index.css";
+@font-face {
+  font-family:"Space Grotesk Variable";font-weight:300 700;font-display:swap;
+  src:url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family:"DM Sans Variable";font-weight:100 1000;font-display:swap;
+  src:url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2");
+}
 :root {
   --ink:#191910;
   --paper:#faf7ee;

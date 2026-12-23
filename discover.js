@@ -4,7 +4,6 @@ import { celebrate } from './surprises.js'
 import { startStats } from './stats.js'
 
 // Keep the melody running across the gaps between characters.
-const hero = document.querySelector('#top')
 const cast = document.querySelector('#playground')
 const phrase = [0,4,7,11,12,7,4,2,5,9,12,16,14,9,7,4,0,4,9,12,16,12,9,7,2,7,11,14,12,7,4,2]
 let timer, cursor=0
@@ -13,9 +12,7 @@ function hush(){
   timer=null
 }
 function hover(event){
-  if(event.pointerType!=='mouse' || !enabled) return
-  if(event.clientY<cast.getBoundingClientRect().top || event.target.closest('.actions')) return hush()
-  if(timer) return
+  if(event.pointerType!=='mouse' || !enabled || timer) return
   function play(){
     if(document.hidden || document.querySelector('dialog[open]')) return hush()
     if(cursor%8===0) tone([-12,-7,-15,-17][cursor/8],'sine',2)
@@ -26,8 +23,8 @@ function hover(event){
   play()
   timer=setInterval(play,275)
 }
-hero.addEventListener('pointermove',hover)
-hero.addEventListener('pointerleave',hush)
+cast.addEventListener('pointermove',hover)
+cast.addEventListener('pointerleave',hush)
 document.addEventListener('visibilitychange',hush)
 document.addEventListener('soundchange',hush)
 window.addEventListener('blur',hush)
@@ -125,7 +122,7 @@ function wander(){
 }
 function resume(){
   clearTimeout(idle)
-  if(!drag && !familiar.querySelector(':focus-visible') && !hovering) idle=setTimeout(wander,1800)
+  if(!familiar.hidden && !still.matches && !drag && !familiar.querySelector(':focus-visible') && !hovering) idle=setTimeout(wander,1800)
 }
 let hovering=false
 familiar.onpointerenter=e=>{

@@ -85,6 +85,7 @@ function look() {
   pupils.forEach((pupil,i) => pupil.setAttribute('transform', 'translate('+offsets[i].join(' ')+')'))
 }
 function follow(e) {
+  if (reduced.matches || document.documentElement.classList.contains('cool')) return
   point = {x:e.clientX,y:e.clientY}
   if (!frame) frame = requestAnimationFrame(look)
 }

@@ -82,7 +82,9 @@
   box-shadow:inset 0 -9px #ccc7bb;display:flex;align-items:end;justify-content:center;
   padding-bottom:18px;font-size:clamp(16px,2vw,30px);font-weight:bold;touch-action:manipulation
 }
-.keys .sharp {position:absolute;top:0;width:8%;height:60%;translate:-50%;background:var(--ink);color:white;box-shadow:inset 0 -8px #48483d}
+.keys .sharp {position:absolute;top:0;width:max(24px,8%);height:60%;translate:-50%;background:var(--ink);color:white;box-shadow:inset 0 -8px #48483d}
+.keys button:focus-visible {outline-offset:-5px;outline-color:#365cff}
+.keys .sharp:focus-visible {outline-color:var(--mint)}
 .keys button.lit {background:#ffda45;color:var(--ink);box-shadow:inset 0 -3px #a99827}
 #contact {padding-bottom:30px!important;background:#a3efdf}
 .signoff {border-bottom:var(--edge);align-items:end}
@@ -100,11 +102,11 @@
 }
 @media(prefers-reduced-motion:no-preference){
   .project {position:sticky;top:calc(3vh + var(--i)*1.6vh)}
+  .too-tall .project {position:relative;top:auto}
   .project:has(:focus-visible) {z-index:1}
   @media(max-width:899px),(max-height:739px){
     .stack {grid-auto-rows:1fr}
     .project {top:calc(2svh + var(--i)*1.5svh)}
-    .too-tall .project {position:relative;top:auto}
   }
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -116,7 +118,7 @@
   @supports (animation-timeline:view()){
     .progress {position:fixed;inset:0 0 auto;height:5px;background:var(--teal);transform-origin:left;z-index:5;animation:read linear both;animation-timeline:scroll(root)}
     @keyframes read {from{scale:0 1}to{scale:1 1}}
-    .heading,.project,.journal,.instrument,.signoff {
+    .heading,.project,.instrument,.signoff {
       animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%
     }
     @keyframes rise {from{translate:0 48px;scale:.94}to{translate:0;scale:1}}

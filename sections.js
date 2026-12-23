@@ -71,7 +71,7 @@ document.querySelector('#sections').innerHTML = `
     <dialog id="gallery" aria-labelledby="gallery-title"></dialog>
   </section>
   <div class="tape">
-    <div class="roll" aria-hidden="true">${('<span>TypeScript ✳ Python ✳ C# ✳ SQL ✳ Game design ✳ Web Audio ✳ </span>').repeat(6)}</div>
+    <div class="roll"><span>TypeScript ✳ Python ✳ C# ✳ SQL ✳ Game design ✳ Web Audio ✳ </span></div>
   </div>
   <section id="about">
     <h2>Outside the code<span>.</span></h2>
@@ -169,12 +169,21 @@ document.querySelector('#wave').onclick = e=>{bounce(e.currentTarget.firstChild)
 // Let unusually tall cards scroll normally so zoomed text and controls stay reachable.
 const stack = document.querySelector('.stack')
 function fitCards(){
-  stack.classList.toggle('too-tall',stack.firstElementChild.offsetHeight > innerHeight*.93-10)
+  const tooTall = [...stack.children].some(card=>card.offsetHeight > innerHeight*.92-8)
+  stack.classList.toggle('too-tall',tooTall)
 }
-new ResizeObserver(fitCards).observe(stack.firstElementChild,{box:'border-box'})
+const cardSizes = new ResizeObserver(fitCards)
+for(const card of stack.children) cardSizes.observe(card,{box:'border-box'})
 window.addEventListener('resize',fitCards)
 
 const tape = document.querySelector('.tape')
+const roll = tape.querySelector('.roll')
+const copy = roll.firstElementChild.cloneNode(true)
+copy.setAttribute('aria-hidden','true')
+roll.append(copy)
+new IntersectionObserver(([entry])=>{
+  tape.classList.toggle('in-view',entry.isIntersecting)
+}).observe(tape)
 for (const type of ['pointerenter', 'pointerleave']) {
   tape.addEventListener(type, event => {
     if (event.pointerType === 'mouse') tape.classList.toggle('hovered', type === 'pointerenter')
