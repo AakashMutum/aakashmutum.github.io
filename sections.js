@@ -39,7 +39,7 @@ function card(p,i) {
   return `<article style="--tint:${p.color};--i:${i}" class="project">
     <div class="project-copy">
       <small>0${i+1} / ${p.repo}</small>
-      <h3>${p.title}</h3><p>${p.description}</p>
+      <h3>${p.title}</h3><p><span class="full-copy">${p.description}</span><span class="short-copy">${p.summary}</span></p>
       <strong>${p.stack}</strong>
       <button class="pill learn" aria-haspopup="dialog" aria-label="Learn more about ${p.title}">Learn more <span aria-hidden="true">↗</span></button>
     </div>
@@ -86,7 +86,7 @@ document.querySelector('#sections').innerHTML = `
   </section>
   <section id="play">
     <h2>Play it by ear<span>.</span></h2>
-    <p>Hold a key or press <strong>A S D F G H J K</strong> to play. <a href="#arcade">Mini arcade ↓</a></p>
+    <p>Hold a note, slide across the keys or play with <strong>A S D F G H J K</strong>. <a href="#arcade">Mini arcade ↓</a></p>
     <div class="instrument">
       <div class="band">${colors.map((_,i)=>`<button aria-label="Play note ${['C','D sharp','F sharp','A','high C'][i]}">${pal(i)}</button>`).join('')}</div>
       <div class="synth">
@@ -154,12 +154,13 @@ show(0)
 choices.forEach((button,i)=>button.onclick=()=>{show(i);chirp(i)})
 document.querySelector('#wave').onclick = e=>{bounce(e.currentTarget.firstChild);chirp(4)}
 
-// Equal grid rows let one measurement cover every project, including after font loads.
+// Let unusually tall cards scroll normally so zoomed text and controls stay reachable.
 const stack = document.querySelector('.stack')
-new ResizeObserver(([entry])=>{
-  const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight
-  stack.style.setProperty('--card-height',height+'px')
-}).observe(stack.firstElementChild,{box:'border-box'})
+function fitCards(){
+  stack.classList.toggle('too-tall',stack.firstElementChild.offsetHeight > innerHeight*.93-10)
+}
+new ResizeObserver(fitCards).observe(stack.firstElementChild,{box:'border-box'})
+window.addEventListener('resize',fitCards)
 
 const tape = document.querySelector('.tape')
 for (const type of ['pointerenter', 'pointerleave']) {

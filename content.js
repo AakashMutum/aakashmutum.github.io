@@ -3,21 +3,25 @@ export const linkedin = 'https://www.linkedin.com/in/aakashsinghmutum/'
 export const projects = [
   {
     repo: 'paypal-hackathon', title: 'TrustOra', stack: 'TypeScript · PayPal · MCP',
+    summary: 'TrustOra checks who actually gets paid before a PayPal payment goes through.',
     description: 'The store looks right. Who gets the money? TrustOra checks the recipient against the approved merchant before a PayPal payment goes through.',
     label: 'Switch recipient', color: '#90e6d6',
   },
   {
     repo: 'convi', title: 'convi', stack: 'C# · .NET · WPF',
+    summary: 'Drag a file in Windows Explorer, tap Shift and drop it on a format to convert it locally.',
     description: 'I wanted to convert a file without letting go of it. Drag it in Windows Explorer, tap Shift and drop it on a format. The original stays put and the conversion runs on your PC.',
     label: 'Change format', color: '#a8bbff',
   },
   {
     repo: 'receipts', title: 'Receipts', stack: 'Python · Exasol · DuckDB',
+    summary: 'Did revenue really drop? Receipts tests whether a time zone mix-up explains the dip.',
     description: 'Did revenue really drop? Receipts holds the last trusted number while it tests what went wrong. In this example, a payments feed mixed up Indian time and UTC.',
     label: 'Fix time zone', color: '#f6b8d8',
   },
   {
     repo: 'hacktoberfest', title: 'Circuit Breaker', stack: 'Python · XGBoost · Gemma 4',
+    summary: 'A fraud detector that scores simulated UPI payments and flags risky transfers for review.',
     description: 'A fraud detector for UPI payments. A model scores each transfer, then an investigator looks at risky ones and decides whether to warn, pause or block. Built with simulated payments.',
     label: 'Next transfer', color: '#f9dc75',
   }
